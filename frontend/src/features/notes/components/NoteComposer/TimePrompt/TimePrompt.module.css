@@ -1,13 +1,26 @@
 .root {
+  display: grid;
+  gap: var(--space-3);
+  animation: rise 0.4s var(--ease-out) both;
+}
+
+.picks {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-2);
-  animation: rise 0.4s var(--ease-out) both;
 }
 
 .clock {
   color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: var(--font-size-1);
+}
+
+.custom {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  animation: rise 0.3s var(--ease-out) both;
 }

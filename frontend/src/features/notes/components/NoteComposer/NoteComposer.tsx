@@ -10,6 +10,7 @@ import { useCreateNote } from '../../hooks/useCreateNote';
 import { useAddReminder, useAnswerTime } from '../../hooks/useNoteActions';
 import { useNotes } from '../../hooks/useNotes';
 import { ListeningBar } from './ListeningBar/ListeningBar';
+import { MicButton } from './MicButton/MicButton';
 import styles from './NoteComposer.module.css';
 import { TimePrompt } from './TimePrompt/TimePrompt';
 
@@ -19,7 +20,7 @@ type Ask = { note: Note; isMissed: boolean } | undefined;
 
 function askText(ask: NonNullable<Ask>): string {
   if (ask.isMissed) return 'I didn’t catch a time. Try “at 5pm”, “tomorrow at 9” or “in 20 minutes”.';
-  return `When should I nudge you about “${ask.note.title}”?${isVoiceSupported() ? ' Tap the orb and say a time.' : ''}`;
+  return `When should I nudge you about “${ask.note.title}”?${isVoiceSupported() ? ' Say it, or pick one.' : ''}`;
 }
 
 function statusText(voice: VoiceState, isPending: boolean, isAiOn: boolean, ask: Ask): string {
@@ -135,19 +136,22 @@ export function NoteComposer() {
       <label htmlFor="new-note" className={styles.srOnly}>
         {ask ? 'When' : 'New note'}
       </label>
-      <Textarea
-        id="new-note"
-        name="text"
-        value={value}
-        onChange={(event) => handleChange(event.target.value)}
-        onKeyDown={handleKeyDown}
-        placeholder={ask ? 'At 5pm, tomorrow at 9, in 20 minutes…' : 'Water the plants at 2pm'}
-        rows={3}
-        maxLength={4000}
-        disabled={isPending}
-        data-live={isListening && Boolean(voice.interim)}
-        className={styles.input}
-      />
+      <div className={styles.field}>
+        <Textarea
+          id="new-note"
+          name="text"
+          value={value}
+          onChange={(event) => handleChange(event.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder={ask ? 'At 5pm, tomorrow at 9, in 20 minutes…' : 'Water the plants at 2pm'}
+          rows={3}
+          maxLength={4000}
+          disabled={isPending}
+          data-live={isListening && Boolean(voice.interim)}
+          className={styles.input}
+        />
+        {isVoiceSupported() && <MicButton isOn={isMicOn} isDisabled={isPending} onClick={handleOrb} className={styles.mic} />}
+      </div>
       <Button type="submit" size="lg" disabled={isPending || !value.trim()}>
         {ask ? 'Set reminder' : 'Save note'}
       </Button>

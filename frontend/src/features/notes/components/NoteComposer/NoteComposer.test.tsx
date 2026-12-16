@@ -154,3 +154,22 @@ test('reads the time without an AI key', async () => {
   expect(await screen.findByRole('heading', { name: 'Water the plants' })).toBeInTheDocument();
   expect(await screen.findByRole('button', { name: /Remove reminder/ })).toBeInTheDocument();
 });
+
+test('takes a custom time from the picker', async () => {
+  claudeReplies({ title: 'Water the plants', body: '', tags: [], reminders: [] });
+  renderComposer();
+  await userEvent.type(screen.getByLabelText('New note'), 'water the plants');
+  await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Custom' }));
+  const picker = screen.getByLabelText('Custom time');
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const d = inOneDay;
+  await userEvent.clear(picker);
+  await userEvent.type(picker, `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T16:30`);
+  await userEvent.click(screen.getByRole('button', { name: 'Set' }));
+
+  expect(await screen.findByRole('button', { name: /Remove reminder/ })).toBeInTheDocument();
+  const at = new Date(notesStore.get()[0]?.reminders[0]?.at ?? '');
+  expect([at.getDate(), at.getHours(), at.getMinutes()]).toEqual([d.getDate(), 16, 30]);
+});

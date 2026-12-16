@@ -42,8 +42,20 @@
   color: var(--color-danger);
 }
 
+.field {
+  position: relative;
+  display: grid;
+}
+
+.mic {
+  position: absolute;
+  inset-block-end: var(--space-2);
+  inset-inline-end: var(--space-2);
+}
+
 .input {
   min-block-size: 6rem;
+  padding-inline-end: calc(var(--space-8) + var(--space-4));
   background: var(--color-surface);
   box-shadow: var(--shadow-1);
   resize: none;
