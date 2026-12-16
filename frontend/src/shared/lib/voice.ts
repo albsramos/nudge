@@ -81,6 +81,19 @@ let runBase = '';
 /** How long to wait for transcription to take the mic before opening the orb's analyser anyway. */
 const AUDIO_START_WAIT_MS = 1500;
 
+/**
+ * Safari (every browser on iPhone and iPad) gives the mic to one capture at a time. Waiting for transcription
+ * to take it before opening the orb's analyser isn't enough: when transcription is slow to start (often right
+ * after the last recording), the analyser takes the mic and nothing more is transcribed. There, the orb's
+ * analyser never opens while transcription can run.
+ */
+function isOneMicAtATime(): boolean {
+  const ua = navigator.userAgent;
+  const isAppleTouch = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  const isDesktopSafari = /Version\/[\d.]+.*Safari/.test(ua) && !/Chrome|Chromium|Edg|Android/.test(ua);
+  return isAppleTouch || isDesktopSafari;
+}
+
 /** The live status: it can change while startVoice() awaits the mic, which a plain read can't see. */
 const currentStatus = (): VoiceStatus => state.status;
 
@@ -118,14 +131,8 @@ export async function startVoice(): Promise<void> {
     // in between (every session after the first) both would ask at once and transcription would lose.
     if (pendingRecognition) await audioStarted(pendingRecognition);
     if (currentStatus() !== 'starting') throw new DOMException('cancelled', 'AbortError');
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-    const audio = new AudioContext();
-    await audio.resume();
-    const analyser = audio.createAnalyser();
-    analyser.fftSize = 2048;
-    analyser.smoothingTimeConstant = 0.6;
-    audio.createMediaStreamSource(stream).connect(analyser);
-    mic = { stream, audio, analyser, bins: new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount)), wave: new Uint8Array(new ArrayBuffer(analyser.fftSize)) };
+    // Where the two can't share the mic, transcription keeps it alone and the orb follows the words.
+    if (!pendingRecognition || !isOneMicAtATime()) mic = await openAnalyser();
   } catch (error) {
     const denied = error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'SecurityError');
     if (error instanceof DOMException && error.name === 'AbortError') {
@@ -164,6 +171,17 @@ export async function startVoice(): Promise<void> {
     }, 250),
   };
   set({ status: 'listening' });
+}
+
+async function openAnalyser(): Promise<Mic> {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  const audio = new AudioContext();
+  await audio.resume();
+  const analyser = audio.createAnalyser();
+  analyser.fftSize = 2048;
+  analyser.smoothingTimeConstant = 0.6;
+  audio.createMediaStreamSource(stream).connect(analyser);
+  return { stream, audio, analyser, bins: new Uint8Array(new ArrayBuffer(analyser.frequencyBinCount)), wave: new Uint8Array(new ArrayBuffer(analyser.fftSize)) };
 }
 
 function releaseMic(mic: Mic | undefined) {

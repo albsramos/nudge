@@ -73,7 +73,9 @@ synced across tabs). The notes store is `features/notes/api/notesStore.ts`; sett
   is heard, and by loudness, so room noise doesn't move it.
 - `shared/lib/voice.ts` owns the microphone: an `AnalyserNode` for loudness, pitch and 8 log-spaced bands
   (90 Hz to 4 kHz), and the Web Speech API for the transcript. Start it from a tap; it's a store (`useVoice()`).
-  Browsers without speech recognition still get the orb; the user types instead.
+  Browsers without speech recognition still get the orb; the user types instead. Safari (every browser on
+  iPhone) gives the mic to one capture at a time, so there the analyser never opens while transcription can run,
+  and the orb follows the recognised words instead; otherwise transcription stops working after a recording.
 - The mic is never on unnoticed: a red ListeningBar is pinned to the top and the orb glows and shimmers (lighter-blue squares) while it's
   open, and `voice.ts` turns it off when the app is hidden, after 10 s of silence, after 2 minutes, or on Stop
   (even mid-permission-prompt). `voice.test.ts` covers each case; keep it that way.

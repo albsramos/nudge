@@ -15,6 +15,11 @@ becomes the default server in the app; users can still change it in Settings.
 The app is at `https://<user>.github.io/<repo>/`. GitHub Pages serves HTTPS, which service workers, push and
 "install" all require.
 
+Installed apps update through a toast. The service worker (`registerType: 'prompt'`) downloads a new version in
+the background and waits; `src/app/watchForUpdates.ts` shows "A new version of Nudge is ready" with a Refresh
+button, and checks for one whenever the app comes back to the foreground and every 30 minutes. Nothing reloads
+on its own, so an update never interrupts a recording.
+
 ## Backend: Railway (or any container host)
 
 The root `Dockerfile` builds the server and `railway.json` sets its health check, so on Railway it's:

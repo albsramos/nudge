@@ -156,6 +156,26 @@ test('the orb’s analyser waits until transcription has the mic', async () => {
   voice.stopVoice();
 });
 
+test('on iPhone, transcription has the mic to itself, recording after recording', async () => {
+  vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+  );
+  const voice = await loadVoice();
+  for (const words of ['water the plants at 2pm', 'call mom at 6pm', 'buy milk']) {
+    await tap(() => voice.startVoice());
+    act(() => instance?.say(words, true));
+    expect(voice.stopVoice()).toBe(words);
+    voice.clearVoice();
+  }
+  expect(navigator.mediaDevices.getUserMedia).not.toHaveBeenCalled();
+  // The orb still moves, following the words.
+  await tap(() => voice.startVoice());
+  act(() => instance?.say('sss', false));
+  expect(voice.readVoice().level).toBeGreaterThan(0.1);
+  voice.stopVoice();
+  vi.restoreAllMocks();
+});
+
 test('if transcription ends and can’t restart, it says so', async () => {
   const voice = await loadVoice();
   await tap(() => voice.startVoice());

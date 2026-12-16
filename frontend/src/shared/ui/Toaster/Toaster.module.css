@@ -32,3 +32,28 @@
   inline-size: 1rem;
   block-size: 1rem;
 }
+
+.action {
+  flex: none;
+  align-self: center;
+  margin-inline-start: auto;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+
+.action:active {
+  transform: scale(0.97);
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}

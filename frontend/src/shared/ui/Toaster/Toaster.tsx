@@ -7,7 +7,7 @@ export function Toaster() {
     <Sonner
       theme="system"
       position="top-center"
-      toastOptions={{ unstyled: true, classNames: { toast: styles.toast, title: styles.title, description: styles.description, icon: styles.icon } }}
+      toastOptions={{ unstyled: true, classNames: { toast: styles.toast, title: styles.title, description: styles.description, icon: styles.icon, actionButton: styles.action } }}
     />
   );
 }

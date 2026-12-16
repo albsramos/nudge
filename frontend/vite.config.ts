@@ -15,7 +15,8 @@ export default defineConfig({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.ts',
-      registerType: 'autoUpdate',
+      // A new version waits for the user's Refresh in a toast (src/app/watchForUpdates.ts).
+      registerType: 'prompt',
       injectRegister: false,
       devOptions: { enabled: true, type: 'module' },
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
