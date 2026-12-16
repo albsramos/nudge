@@ -1,4 +1,4 @@
-import { draftFromExtraction, dueReminders, editNote, filterNotes, isLabelRedundant, notificationText, pendingPushReminders, plainDraft, type Note, type Reminder } from './note';
+import { draftFromExtraction, dueReminders, editNote, filterNotes, isLabelRedundant, localDraft, notificationText, pendingPushReminders, plainDraft, type Note, type Reminder } from './note';
 
 const now = new Date('2026-11-17T12:00:00Z');
 
@@ -40,6 +40,25 @@ describe('draftFromExtraction', () => {
       ['2026-11-17T13:00:00.000Z', 'Soon'],
       ['2026-11-18T17:00:00.000Z', 'Call mom'],
     ]);
+  });
+});
+
+describe('draftFromExtraction rollover', () => {
+  test('moves a time the model put earlier today to tomorrow', () => {
+    const draft = draftFromExtraction({ title: 'Water', body: '', tags: [], reminders: [{ at: '2026-11-17T09:00:00Z', label: '' }] }, 'water', now);
+    expect(draft.reminders.map((r) => r.at.toISOString())).toEqual(['2026-11-18T09:00:00.000Z']);
+  });
+});
+
+describe('localDraft', () => {
+  test('takes the time out of the title and makes it a reminder', () => {
+    const draft = localDraft('At 2 p.m. water the plants, set a reminder to water the plants', new Date(2026, 10, 17, 10));
+    expect(draft.reminders.map((r) => r.at)).toEqual([new Date(2026, 10, 17, 14)]);
+    expect(draft.title).toBe('Water the plants');
+  });
+
+  test('is a plain note when no time is said', () => {
+    expect(localDraft('Groceries\nmilk', now)).toEqual(plainDraft('Groceries\nmilk'));
   });
 });
 

@@ -8,7 +8,7 @@ export function HomePage() {
       <header className={styles.header}>
         <div>
           <h1 className={styles.title}>Nudge</h1>
-          <p className={styles.sub}>Say it or type it. Add “remind me…” to get a notification.</p>
+          <p className={styles.sub}>Say what and when: “water the plants at 2pm”.</p>
         </div>
         <SettingsDialog />
       </header>

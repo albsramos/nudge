@@ -4,18 +4,24 @@ import { toast } from '@/shared/ui/Toaster/toast';
 import { extractNote } from '../api/extractNote';
 import { saveNote } from '../api/notesStore';
 import { deliver } from '../api/remindersApi';
-import { plainDraft, type Note, type NoteDraft } from '../domain/note';
+import { localDraft, type Note, type NoteDraft } from '../domain/note';
 import { absoluteTime } from '../domain/time';
 
-/** Writes a note: AI structures it (if configured), it's saved at once, then its reminders are scheduled. */
+/**
+ * Writes a note: AI structures it (if configured), it's saved at once, then its reminders are scheduled. Every
+ * note is a reminder, so a time the AI missed is still read locally; a note with none is returned for the
+ * composer to ask "when?".
+ */
 async function createNote(text: string): Promise<Note> {
   const settings = getSettings();
-  let draft: NoteDraft = plainDraft(text);
+  const local = localDraft(text, new Date());
+  let draft: NoteDraft = local;
   let isAiProcessed = false;
   if (isAiConfigured(settings)) {
     try {
       draft = await extractNote(settings, text);
       isAiProcessed = true;
+      if (draft.reminders.length === 0) draft = { ...draft, reminders: local.reminders };
     } catch (error) {
       toast.warning('Saved without AI', { description: error instanceof Error ? error.message : String(error) });
     }

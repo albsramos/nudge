@@ -47,6 +47,11 @@ synced across tabs). The notes store is `features/notes/api/notesStore.ts`; sett
 
 ## AI and push
 
+- Every note is a reminder. `features/notes/domain/when.ts` reads times locally ("at 2 p.m.", "tomorrow at 9",
+  "in 20 minutes", "amanhã às 14h"), so a time is caught without AI or when the model misses it. A note saved
+  without one makes `NoteComposer` ask "when?": the next answer (typed, spoken — stopping the mic sends it — or a
+  one-tap time from `TimePrompt`) becomes its reminder, read locally first, then by the AI (`extractTime`).
+
 - `shared/lib/llm/` turns a zod schema + prompt into typed JSON from the provider in Settings (Anthropic via
   `@anthropic-ai/sdk` with structured outputs; OpenAI, OpenAI-compatible and Gemini via `fetch`). Providers are
   dynamic imports, so they load on first use.

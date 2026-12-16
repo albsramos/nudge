@@ -1,4 +1,5 @@
 // Domain layer: plain types and rules. Imports nothing from React, the API or the UI.
+import { parseWhen } from './when';
 
 export type ReminderDelivery = 'push' | 'local';
 
@@ -36,6 +37,7 @@ export type NoteDraft = {
 
 const maxReminders = 5;
 const pastGraceMs = 2 * 60_000;
+const dayMs = 24 * 60 * 60_000;
 /** A local reminder missed while the app was closed still shows if it's at most this late. */
 export const localCatchUpMs = 12 * 60 * 60_000;
 
@@ -57,6 +59,23 @@ export function plainDraft(text: string): NoteDraft {
   return { title, body: rest.join('\n').trim() || (first.length > 80 ? trimmed : ''), tags: [], reminders: [] };
 }
 
+/**
+ * Without AI, or when it found no time: every note is a reminder, so read the time locally. The time and the
+ * "remind me" words come out of the title ("At 2 p.m. water the plants" → "Water the plants").
+ */
+export function localDraft(text: string, now: Date): NoteDraft {
+  const plain = plainDraft(text);
+  const when = parseWhen(text, now);
+  if (!when) return plain;
+  const title = when.rest && !when.rest.includes('\n') ? plainDraft(when.rest).title : plain.title;
+  return { ...plain, title, body: title === plain.title ? plain.body : '', reminders: [{ at: when.at, label: '' }] };
+}
+
+/** True while a note still needs a time: every note is meant to be a reminder. */
+export function isAwaitingTime(note: Note): boolean {
+  return note.reminders.length === 0;
+}
+
 type RawExtraction = { title: string; body: string; tags: string[]; reminders: { at: string; label: string }[] };
 
 /** Cleans what a model returned: invalid or past times, duplicates and noise are dropped. */
@@ -65,7 +84,9 @@ export function draftFromExtraction(raw: RawExtraction, text: string, now: Date)
   const seen = new Set<number>();
   const reminders: NoteDraft['reminders'] = [];
   for (const r of raw.reminders) {
-    const at = new Date(r.at);
+    let at = new Date(r.at);
+    // "At 2pm" said at 3pm means tomorrow: a model that put it on today gets it moved a day on.
+    if (at.getTime() < now.getTime() - pastGraceMs && at.getTime() > now.getTime() - dayMs) at = new Date(at.getTime() + dayMs);
     const time = at.getTime();
     if (Number.isNaN(time) || time < now.getTime() - pastGraceMs || seen.has(time)) continue;
     seen.add(time);

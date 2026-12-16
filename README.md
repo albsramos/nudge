@@ -2,7 +2,7 @@
 
 **Open it:** https://albsramos.github.io/nudge/ (after the first deploy)
 
-Quick notes with AI-powered reminders, as an installable PWA. Write "dentist friday, remind me thursday at 7pm".
+Say what and when, get a reminder, as an installable PWA. Say "water the plants at 2pm": every note is a reminder, and if you leave out the time, Nudge asks for it.
 Your own AI key (Claude, OpenAI, Gemini or any OpenAI-compatible model) turns it into a titled, tagged note and
 a reminder, and a notification arrives on time, even with the app closed.
 
@@ -22,7 +22,7 @@ make dev-api           # API on :8080
 make dev-web           # app on :5173, already pointed at the API
 ```
 
-Open the app → Settings → pick a provider and paste an API key → write a note with "remind me…".
+Open the app → Settings → pick a provider and paste an API key → say a note with a time ("call mom tomorrow at 6pm").
 
 `make help` lists every target. `make check` runs Go vet/tests, tsc, oxlint and Vitest.
 

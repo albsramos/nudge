@@ -82,3 +82,75 @@ test('saves the note as typed when the AI call fails', async () => {
   expect(await screen.findByRole('heading', { name: 'Pick up the parcel' })).toBeInTheDocument();
   expect(notesStore.get()[0]?.isAiProcessed).toBe(false);
 });
+
+test('sets the reminder from the time said even when the AI finds none', async () => {
+  claudeReplies({ title: 'Water the plants', body: '', tags: [], reminders: [] });
+  renderComposer();
+
+  await userEvent.type(screen.getByLabelText('New note'), 'At 2 p.m. water the plants, set a reminder to water the plants');
+  await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
+
+  expect(await screen.findByRole('button', { name: /Remove reminder/ })).toBeInTheDocument();
+  const at = new Date(notesStore.get()[0]?.reminders[0]?.at ?? '');
+  expect([at.getHours(), at.getMinutes()]).toEqual([14, 0]);
+  expect(screen.queryByText(/When should I nudge you/)).not.toBeInTheDocument();
+});
+
+test('asks for a time when none was said, and takes the answer', async () => {
+  claudeReplies({ title: 'Water the plants', body: '', tags: [], reminders: [] });
+  renderComposer();
+
+  await userEvent.type(screen.getByLabelText('New note'), 'water the plants');
+  await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
+
+  expect(await screen.findByText(/When should I nudge you about “Water the plants”/)).toBeInTheDocument();
+  await userEvent.type(screen.getByLabelText('When'), 'in 20 minutes');
+  await userEvent.click(screen.getByRole('button', { name: 'Set reminder' }));
+
+  expect(await screen.findByRole('button', { name: /Remove reminder/ })).toBeInTheDocument();
+  const at = new Date(notesStore.get()[0]?.reminders[0]?.at ?? '').getTime();
+  expect(Math.abs(at - (Date.now() + 20 * 60_000))).toBeLessThan(60_000);
+  expect(screen.getByRole('button', { name: 'Save note' })).toBeInTheDocument();
+});
+
+test('asks again when the answer names no time', async () => {
+  claudeReplies({ title: 'Water the plants', body: '', tags: [], reminders: [] });
+  renderComposer();
+  await userEvent.type(screen.getByLabelText('New note'), 'water the plants');
+  await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
+  await screen.findByText(/When should I nudge you/);
+
+  claudeReplies({ at: '' });
+  await userEvent.type(screen.getByLabelText('When'), 'whenever');
+  await userEvent.click(screen.getByRole('button', { name: 'Set reminder' }));
+
+  expect(await screen.findByText(/I didn’t catch a time/)).toBeInTheDocument();
+  expect(notesStore.get()[0]?.reminders).toEqual([]);
+});
+
+test('takes a one-tap time, or none', async () => {
+  claudeReplies({ title: 'Water the plants', body: '', tags: [], reminders: [] });
+  renderComposer();
+  await userEvent.type(screen.getByLabelText('New note'), 'water the plants');
+  await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
+
+  await userEvent.click(await screen.findByRole('button', { name: /Tomorrow/ }));
+  expect(await screen.findByRole('button', { name: /Remove reminder/ })).toBeInTheDocument();
+  expect(new Date(notesStore.get()[0]?.reminders[0]?.at ?? '').getHours()).toBe(9);
+
+  await userEvent.type(screen.getByLabelText('New note'), 'buy stamps');
+  await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'No reminder' }));
+  expect(screen.queryByText(/When should I nudge you/)).not.toBeInTheDocument();
+});
+
+test('reads the time without an AI key', async () => {
+  updateSettings({ apiKey: '' });
+  renderComposer();
+
+  await userEvent.type(screen.getByLabelText('New note'), 'Water the plants at 2pm');
+  await userEvent.click(screen.getByRole('button', { name: 'Save note' }));
+
+  expect(await screen.findByRole('heading', { name: 'Water the plants' })).toBeInTheDocument();
+  expect(await screen.findByRole('button', { name: /Remove reminder/ })).toBeInTheDocument();
+});

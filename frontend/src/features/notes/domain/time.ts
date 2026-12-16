@@ -38,3 +38,8 @@ export function describeNow(now: Date, timeZone: string): string {
   const weekday = now.toLocaleDateString('en-US', { weekday: 'long', timeZone });
   return `${toLocalInputValue(now)}:${pad(now.getSeconds())}${offset} (${timeZone}, ${weekday})`;
 }
+
+/** "14:00", or "2:00 PM" where that's the local habit. */
+export function clockTime(at: Date): string {
+  return at.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+}
