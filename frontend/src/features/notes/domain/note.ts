@@ -175,6 +175,21 @@ export function editNote(note: Note, edits: NoteEdits): Note {
   };
 }
 
+/** How far ahead a reminder must be for handing it to the server to be worth it. */
+const handOverMarginMs = 30_000;
+
+/**
+ * In-app reminders still ahead: they ring only while the app is open, so they go to the server as soon as push
+ * works (a server was added, notifications were allowed, or the server was down when they were made).
+ */
+export function pendingLocalReminders(notes: Note[], now: Date): { note: Note; reminder: Reminder }[] {
+  return notes.flatMap((note) =>
+    note.reminders
+      .filter((r) => r.delivery === 'local' && !r.isDone && new Date(r.at).getTime() > now.getTime() + handOverMarginMs)
+      .map((reminder) => ({ note, reminder })),
+  );
+}
+
 /** Reminders the server still has to send: changing the note means re-sending them with the new text. */
 export function pendingPushReminders(note: Note, now: Date): Reminder[] {
   return note.reminders.filter((r) => r.delivery === 'push' && !r.isDone && new Date(r.at).getTime() > now.getTime());

@@ -46,7 +46,8 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
-          VITE_DEFAULT_SERVER_URL: ${{ vars.NUDGE_SERVER_URL }}
+          # The reminder server on Railway; a NUDGE_SERVER_URL repository variable overrides it.
+          VITE_DEFAULT_SERVER_URL: ${{ vars.NUDGE_SERVER_URL || 'https://nudge-production-2e469e67.up.railway.app' }}
       - name: Publish to the gh-pages branch
         run: |
           touch dist/.nojekyll

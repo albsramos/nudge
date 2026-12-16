@@ -9,8 +9,12 @@ Run workflow). It checks the backend and frontend, builds with `BASE_PATH=/<repo
 `frontend/dist` to the `gh-pages` branch, which GitHub Pages serves (Settings → Pages → Source: Deploy from a
 branch, `gh-pages`, root). The repository must be public on a free GitHub plan.
 
-Optional: Settings → Secrets and variables → Actions → Variables → `NUDGE_SERVER_URL` = your API's URL. It
-becomes the default server in the app; users can still change it in Settings.
+The default server in the app is the Railway one set in `pages.yml`; a repository variable (Settings → Secrets
+and variables → Actions → Variables → `NUDGE_SERVER_URL`) overrides it. Users can still change it in Settings.
+A device whose Settings were saved with an empty Server URL keeps it empty: paste the URL there once.
+
+While the app is open, in-app reminders still ahead move to the server as soon as push works (a server was
+added, notifications were allowed, or the server was down): `features/notes/lib/reminderClock.ts`.
 
 The app is at `https://<user>.github.io/<repo>/`. GitHub Pages serves HTTPS, which service workers, push and
 "install" all require.
